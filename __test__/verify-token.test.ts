@@ -70,6 +70,7 @@ describe('> Verify', () => {
 
 		beforeEach(() => {
 			setDefaultVerifyOptions({
+				algorithms: ['HS256'],
 				issuer: iss,
 				subject,
 				audience: aud,

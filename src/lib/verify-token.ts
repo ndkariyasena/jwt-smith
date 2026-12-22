@@ -18,8 +18,26 @@ interface VerifyTokenParams {
 	options?: VerifyTokenOptions;
 }
 
+const SECURE_ALGORITHMS = [
+	'HS256',
+	'HS384',
+	'HS512',
+	'RS256',
+	'RS384',
+	'RS512',
+	'ES256',
+	'ES384',
+	'ES512',
+	'PS256',
+	'PS384',
+	'PS512',
+] as const;
+
 const verifyTokenOptionsSchema = Joi.object<VerifyTokenOptions>({
-	algorithms: Joi.array().items(Joi.string()),
+	algorithms: Joi.array()
+		.items(Joi.string().valid(...SECURE_ALGORITHMS))
+		.min(1)
+		.required(),
 	audience: Joi.alternatives().try(Joi.string(), Joi.array().items(Joi.string())),
 	clockTimestamp: Joi.number(),
 	clockTolerance: Joi.number(),
@@ -50,7 +68,7 @@ const verifyTokenParamsSchema = Joi.object<VerifyTokenParams>({
 	options: verifyTokenOptionsSchema.optional(),
 });
 
-let defaultVerifyOptions: VerifyTokenOptions = {};
+let defaultVerifyOptions: VerifyTokenOptions = { algorithms: ['HS256'] };
 
 /**
  * Verifies a JSON Web Token (JWT) using the provided parameters.
@@ -80,6 +98,7 @@ export const verify = (parameters: VerifyTokenParams): Promise<VerifyResponse> =
 
 		if (error) {
 			reject(logFormat(`Parameter Validation Error: ${error.message}`));
+			return;
 		} else if (warning) {
 			log('warn', 'Parameter Validation Warning:', { warning_details: warning });
 		}
