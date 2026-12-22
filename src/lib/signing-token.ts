@@ -3,6 +3,7 @@ import Joi from 'joi';
 
 import { log, logFormat } from './logger';
 import { Algorithm, PrivateKey, Secret, SignTokenOptions } from './custom.d';
+import { SUPPORTED_ALGORITHMS } from './algorithms';
 
 /**
  * Sign token parameters.
@@ -19,7 +20,10 @@ interface SignTokenParams {
 }
 
 const signTokenOptionsSchema = Joi.object<SignTokenOptions>({
-	algorithm: Joi.string<Algorithm>().default('HS256'),
+	algorithm: Joi.string<Algorithm>()
+		.valid(...SUPPORTED_ALGORITHMS)
+		.invalid('none')
+		.default('HS256'),
 	keyid: Joi.string(),
 	expiresIn: Joi.alternatives().try(Joi.string(), Joi.number()),
 	notBefore: Joi.alternatives().try(Joi.string(), Joi.number()),
@@ -82,6 +86,7 @@ export const sign = (parameters: SignTokenParams): Promise<string | undefined> =
 
 		if (error) {
 			reject(logFormat(`Parameter Validation Error: ${error.message}`));
+			return;
 		} else if (warning) {
 			log('warn', 'Parameter Validation Warning:', { warning_details: warning });
 		}

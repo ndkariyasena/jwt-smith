@@ -23,8 +23,7 @@ export type Algorithm =
 	| 'ES512'
 	| 'PS256'
 	| 'PS384'
-	| 'PS512'
-	| 'none';
+	| 'PS512';
 
 export type PrivateKey = PrivateKeyInput | string | Buffer | JsonWebKeyInput;
 

@@ -2,7 +2,8 @@ import jsonwebtoken, { VerifyOptions } from 'jsonwebtoken';
 import Joi from 'joi';
 import { log, logFormat } from './logger';
 
-import { VerifyTokenOptions, PublicKey, Secret, VerifyResponse } from './custom.d';
+import { Algorithm, VerifyTokenOptions, PublicKey, Secret, VerifyResponse } from './custom.d';
+import { SUPPORTED_ALGORITHMS } from './algorithms';
 
 /**
  * Verify token parameters.
@@ -19,7 +20,10 @@ interface VerifyTokenParams {
 }
 
 const verifyTokenOptionsSchema = Joi.object<VerifyTokenOptions>({
-	algorithms: Joi.array().items(Joi.string()),
+	algorithms: Joi.array()
+		.items(Joi.string<Algorithm>().valid(...SUPPORTED_ALGORITHMS))
+		.min(1)
+		.required(),
 	audience: Joi.alternatives().try(Joi.string(), Joi.array().items(Joi.string())),
 	clockTimestamp: Joi.number(),
 	clockTolerance: Joi.number(),
@@ -50,7 +54,7 @@ const verifyTokenParamsSchema = Joi.object<VerifyTokenParams>({
 	options: verifyTokenOptionsSchema.optional(),
 });
 
-let defaultVerifyOptions: VerifyTokenOptions = {};
+let defaultVerifyOptions: VerifyTokenOptions = { algorithms: ['HS256'] };
 
 /**
  * Verifies a JSON Web Token (JWT) using the provided parameters.
@@ -80,6 +84,7 @@ export const verify = (parameters: VerifyTokenParams): Promise<VerifyResponse> =
 
 		if (error) {
 			reject(logFormat(`Parameter Validation Error: ${error.message}`));
+			return;
 		} else if (warning) {
 			log('warn', 'Parameter Validation Warning:', { warning_details: warning });
 		}
